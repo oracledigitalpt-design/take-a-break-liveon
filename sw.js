@@ -1,0 +1,28 @@
+const cacheName = 'take-a-break-v1';
+const essential = [
+  './', './style.css?v=1', './app.js?v=1', './products.js?v=1', './full-menu.js?v=1', './soundmotion.js?v=1',
+  './assets/cover.webp', './assets/cover-mobile.webp', './assets/brand.webp',
+  './assets/pancakes.webp', './assets/tartare.webp', './assets/latte.webp', './assets/burger.webp',
+  './assets/berries.webp', './assets/raspberry.webp', './assets/avocado.webp', './assets/sprouts.webp',
+  './assets/beet.webp', './assets/ginger.webp', './assets/icon-192.png', './assets/icon-512.png',
+  './fonts/dm-sans-latin-wght-normal.woff2', './fonts/bodoni-moda-latin-wght-normal.woff2',
+  './fonts/bodoni-moda-latin-wght-italic.woff2', './manifest.webmanifest'
+];
+self.addEventListener('install', (event) => {
+  event.waitUntil(caches.open(cacheName).then((cache) => cache.addAll(essential)).then(() => self.skipWaiting()));
+});
+self.addEventListener('activate', (event) => {
+  event.waitUntil(caches.keys().then((keys) => Promise.all(keys
+    .filter((name) => name.startsWith('take-a-break-') && name !== cacheName)
+    .map((name) => caches.delete(name)))).then(() => self.clients.claim()));
+});
+self.addEventListener('fetch', (event) => {
+  if (event.request.method !== 'GET' || !event.request.url.startsWith(self.registration.scope)) return;
+  if (event.request.mode === 'navigate') {
+    event.respondWith(fetch(event.request).catch(() => caches.match('./')));
+    return;
+  }
+  event.respondWith(caches.open(cacheName).then(async (cache) =>
+    (await cache.match(event.request)) || fetch(event.request)
+  ));
+});
