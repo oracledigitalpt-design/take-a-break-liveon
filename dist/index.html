@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#123c35">
+  <meta name="description" content="Uma pausa à mesa em Carcavelos. Demonstração NINEBOOT | LIVEON para Take A Break.">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="./assets/icon-192.png">
+  <link rel="apple-touch-icon" href="./assets/icon-192.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="preload" as="image" href="./assets/cover.webp">
+  <link rel="preload" as="font" href="./fonts/bodoni-moda-latin-wght-normal.woff2" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./style.css?v=1">
+  <title>Take A Break — A pausa perfeita</title>
+  <script type="module" src="./app.js?v=1"></script>
+</head>
+<body>
+  <main>
+    <div id="experience">
+      <header class="masthead">
+        <a href="./" id="home" class="brand" aria-label="Take A Break, início">
+          <img src="./assets/brand.webp" alt="" width="44" height="44">
+          <span>TAKE A<br>BREAK</span>
+        </a>
+        <span class="mast-location">Brunch & Café · Carcavelos</span>
+        <button class="text-button" data-menu>Ver a ementa</button>
+      </header>
+      <section id="cover" class="intro panel current" aria-labelledby="cover-title">
+        <div class="cover-copy">
+          <p class="eyebrow">Brunch & Café · Carcavelos</p>
+          <h1 id="cover-title">A pausa<br><em>perfeita.</em></h1>
+          <p class="cover-text">Panquecas, café e tempo à mesa.</p>
+          <button type="button" class="start text-button" id="start">Iniciar experiência</button>
+        </div>
+        <div id="liveon-swipe-cue" class="swipe-cue">
+          <span class="cue-motion" aria-hidden="true"></span>
+          <span class="swipe-mobile">Desliza para cima</span>
+          <span class="swipe-desktop">Desliza para começar</span>
+        </div>
+        <span class="demo-note">Demonstração independente · NINEBOOT | LIVEON</span>
+      </section>
+      <div id="scenes"></div>
+      <footer id="film-controls" hidden>
+        <button id="prev-scene" type="button" aria-label="Cena anterior">‹</button>
+        <div id="scene-progress" aria-label="Cenas"></div>
+        <button id="next-scene" type="button" aria-label="Próxima cena">›</button>
+      </footer>
+    </div>
+
+    <section id="menu" hidden aria-labelledby="menu-title">
+      <header class="menu-header">
+        <button class="brand" type="button" data-replay aria-label="Take A Break, regressar à experiência">
+          <img src="./assets/brand.webp" alt="" width="44" height="44">
+          <span>TAKE A<br>BREAK</span>
+        </button>
+        <h2 id="menu-title" tabindex="-1">A ementa</h2>
+        <button type="button" id="basket" class="text-button" aria-label="Carrinho, 0 artigos">Carrinho <span id="basket-count">0</span></button>
+      </header>
+      <div id="product-stage" class="product-stage">
+        <div class="product-visual">
+          <div class="product-word" aria-hidden="true"></div>
+          <img id="product-photo" alt="" draggable="false">
+          <button type="button" class="product-prev" aria-label="Produto anterior">‹</button>
+          <button type="button" class="product-next" aria-label="Próximo produto">›</button>
+        </div>
+        <div class="product-info">
+          <p id="product-category" class="eyebrow"></p>
+          <h3 id="product-name"></h3>
+          <p id="product-description"></p>
+          <p id="product-price"></p>
+          <div class="product-order">
+            <div class="quantity" aria-label="Quantidade">
+              <button type="button" id="minus" aria-label="Diminuir quantidade">−</button>
+              <output id="quantity" aria-live="polite">1</output>
+              <button type="button" id="plus" aria-label="Aumentar quantidade">+</button>
+            </div>
+            <button type="button" class="filled" id="add">Adicionar</button>
+          </div>
+        </div>
+      </div>
+      <nav class="menu-products" id="product-tabs" aria-label="Produtos da ementa"></nav>
+      <footer class="menu-footer">
+        <button class="text-button" type="button" data-replay>Rever experiência</button>
+        <a class="text-button" href="#ementa-completa">Ver ementa completa</a>
+        <a href="https://linktr.ee/takeabreakcarcavelos" target="_blank" rel="noopener">Take A Break no Linktree</a>
+      </footer>
+      <section id="ementa-completa" class="full-menu" aria-labelledby="full-menu-title">
+        <h2 id="full-menu-title" tabindex="-1">Ementa completa</h2>
+        <p>Preços da ementa oficial. Imagens ilustrativas. Pedidos em demonstração.</p>
+        <a class="official-menu" target="_blank" rel="noopener" href="https://drive.google.com/file/d/1jv91FIyn9HvYhhgai9mU1gpGm46ip3oa/view?usp=sharing">Consultar ementa oficial PT/EN e indicações alimentares</a>
+        <div id="full-menu-categories"></div>
+        <button class="text-button" id="back-to-featured">Voltar aos destaques</button>
+      </section>
+    </section>
+  </main>
+
+  <dialog id="cart" aria-labelledby="cart-title">
+    <div class="cart-header">
+      <h2 id="cart-title">O teu pedido</h2>
+      <button type="button" id="close-cart" aria-label="Fechar carrinho" autofocus>×</button>
+    </div>
+    <div id="cart-items"></div>
+    <div id="cart-checkout" hidden>
+      <p class="cart-total"><span>Total</span><strong id="cart-total"></strong></p>
+      <p class="checkout-note">Demonstração. O WhatsApp abre com a mensagem pronta para escolheres um destinatário.</p>
+      <a class="filled" id="whatsapp" target="_blank" rel="noopener">Preparar no WhatsApp</a>
+    </div>
+  </dialog>
+  <p id="status" class="visually-hidden" role="status"></p>
+</body>
+</html>
