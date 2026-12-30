@@ -11,3 +11,7 @@ A carta segue o [PDF oficial PT/EN](https://drive.google.com/file/d/1jv91FIyn9Hv
 ## Ementa visual REV02
 
 A galeria cobre todos os 134 artigos das 17 categorias presentes no inventário original. As fotografias são representativas, inclusive nos casos em que os produtos variam por disponibilidade. `reuse.json` regista o acervo reutilizado. Os novos PNG são preservados em `originals/menu/` e cada ficheiro WebP corresponde ao artigo indicado em `atlas-map.json`. `catalog-assets.py` determina os limites dos atlas e exporta recortes transparentes via ImageMagick. Em `dist/` apenas são servidos os ficheiros públicos.
+
+A abertura usa cinco planos independentes com animação suave. O motor de cenas LIVEON mantém os três momentos originais e inclui uma cena do Break Burger, com a navegação existente. O talão animado é aberto pelo carrinho, respeita a preferência de movimento reduzido e mantém a ação existente de preparar o rascunho do WhatsApp.
+
+Validação local: servir `dist/` com `python3 -m http.server 8147 --directory dist` e executar `TAB_FULL_QA=1 node qa.cjs` com Playwright instalado. O teste verifica a cobertura, os gestos de navegação, o carrinho e o talão em desktop e emulação de iPhone. A branch `gh-pages` contém apenas o conteúdo público de `dist/`.
