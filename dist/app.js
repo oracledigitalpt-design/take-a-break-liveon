@@ -371,16 +371,42 @@ window.addEventListener('keydown', (event) => {
   }
 });
 
-for (const section of menuSections) {
-  const category = document.createElement('details');
-  const label = document.createElement('summary');
+const existingMenuPhotos = new Set([...products.map(({ id }) => id), 'avocado']);
+const categoryNav = byId('full-menu-nav');
+const gallery = byId('full-menu-categories');
+
+for (const [index, section] of menuSections.entries()) {
+  const id = `categoria-${index + 1}`;
+  const label = document.createElement('h3');
+  label.id = id;
   label.textContent = section.name;
+  const link = document.createElement('a');
+  link.href = `#${id}`;
+  link.textContent = section.name;
+  const linkItem = document.createElement('li');
+  linkItem.append(link);
+  categoryNav.append(linkItem);
+
+  const category = document.createElement('section');
+  category.className = 'full-menu-category';
+  category.setAttribute('aria-labelledby', id);
   const list = document.createElement('ul');
   list.className = 'full-menu-list';
   for (const item of section.items) {
     const row = document.createElement('li');
+    const imageFrame = document.createElement('div');
+    imageFrame.className = 'full-menu-image';
+    const picture = document.createElement('img');
+    picture.src = existingMenuPhotos.has(item.id) ? image(item.id) : image(`menu/${item.id}`);
+    picture.alt = '';
+    picture.loading = 'lazy';
+    picture.decoding = 'async';
+    picture.width = 480;
+    picture.height = 360;
+    imageFrame.append(picture);
     const copy = document.createElement('div');
-    const name = document.createElement('h3');
+    copy.className = 'full-menu-copy';
+    const name = document.createElement('h4');
     name.textContent = item.name;
     copy.append(name);
     if (item.description) {
@@ -388,22 +414,36 @@ for (const section of menuSections) {
       description.textContent = item.description;
       copy.append(description);
     }
+    const order = document.createElement('div');
+    order.className = 'full-menu-order';
     const cost = document.createElement('span');
     cost.className = 'full-price';
     cost.textContent = price(item.cents);
     const add = control('+', () => {
       if (!changeBasket(item, 1)) return;
       sound('add');
-      add.animate?.([{ opacity: .4 }, { opacity: 1 }], 260);
+      if (!reduced.matches) add.animate?.([{ transform: 'scale(.88)' }, { transform: 'scale(1)' }], 210);
     });
     add.className = 'full-menu-add';
     add.setAttribute('aria-label', 'Adicionar ' + item.name);
-    row.append(copy, cost, add);
+    order.append(cost, add);
+    row.append(imageFrame, copy, order);
     list.append(row);
   }
   category.append(label, list);
-  byId('full-menu-categories').append(category);
+  gallery.append(category);
 }
+
+// A direct link to the ementa (or a category) also opens the menu from the cover.
+const initialSection = location.hash.slice(1);
+if (initialSection === 'ementa-completa' || /^categoria-\d{1,2}$/.test(initialSection)) {
+  const target = byId(initialSection);
+  if (target) {
+    openMenu();
+    requestAnimationFrame(() => target.scrollIntoView());
+  }
+}
+
 byId('back-to-featured').addEventListener('click', () => {
   byId('menu-title').focus({ preventScroll: true });
   window.scrollTo(0, 0);
@@ -412,5 +452,5 @@ byId('back-to-featured').addEventListener('click', () => {
 showProduct(0);
 renderBasket();
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('./sw.js?v=1').catch(() => {});
+  navigator.serviceWorker.register('./sw.js?v=2').catch(() => {});
 }

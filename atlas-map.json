@@ -1,0 +1,127 @@
+{
+  "lote-01": [
+    "breakfast",
+    "plain-pancake",
+    "oat-pancake",
+    "bagel-toast",
+    "honey",
+    "maple",
+    "meringue",
+    "pumpkin-jam",
+    "banana-jam"
+  ],
+  "lote-02": [
+    "fresh-fruit",
+    "peanut-butter",
+    "chocolate",
+    "dulce",
+    "caramel",
+    "yogurt-topping",
+    "lemon-cream",
+    "mascarpone",
+    "chips"
+  ],
+  "lote-03": [
+    "cheese",
+    "spinach",
+    "fried-onion",
+    "eggs",
+    "walnuts",
+    "mushrooms",
+    "smoked-salmon",
+    "caramel-onion",
+    "dried-tomato"
+  ],
+  "lote-04": [
+    "bacon",
+    "crispy-ham",
+    "cream-cheese",
+    "goat-extra",
+    "brie",
+    "dill-cheese",
+    "peanuts",
+    "pumpkin",
+    "french-toast"
+  ],
+  "lote-05": [
+    "bacon-egg",
+    "oat-nana",
+    "citrus",
+    "matcha-bowl",
+    "beet-bowl",
+    "yogurt-bowl",
+    "acai-bowl",
+    "pink-bowl",
+    "tutti-frutti"
+  ],
+  "lote-06": [
+    "brownie",
+    "croffle-hazelnut",
+    "croffle-pistachio",
+    "polenta",
+    "fries",
+    "hummus",
+    "cassava",
+    "green-egg",
+    "green-mush"
+  ],
+  "lote-07": [
+    "egg-cheese",
+    "cheese-pesto",
+    "salmon-cheese",
+    "eggs-bearnaise",
+    "eggs-bearnaise-veggie",
+    "goat-cheese",
+    "crunchy",
+    "roast-beef",
+    "gluten-free-extra"
+  ],
+  "lote-08": [
+    "kids-burger",
+    "kids-bao",
+    "taco",
+    "break-bao",
+    "shrimp-bao",
+    "shrimp-bowl",
+    "crab",
+    "tuna",
+    "bbq"
+  ],
+  "lote-09": [
+    "cassava-swap",
+    "shakshouka",
+    "flower",
+    "veggie-bao",
+    "mush-rosti",
+    "veggie-rosti",
+    "double-espresso",
+    "galao",
+    "iced-mocha"
+  ],
+  "lote-10": [
+    "aroma-latte",
+    "photo-coffee",
+    "frapuccino",
+    "iced-strawberry",
+    "hot-chocolate",
+    "hot-matcha-chocolate",
+    "matcha-vanilla",
+    "plant-milk",
+    "ginger-beer"
+  ],
+  "lote-11": [
+    "strawberry-juice",
+    "beet-juice",
+    "ginger-lemonade",
+    "pina",
+    "pink-smoothie",
+    "passion",
+    "acai-smoothie",
+    "green-smoothie",
+    "mimosa"
+  ],
+  "lote-12": [
+    "morangoska",
+    "break-cocktail"
+  ]
+}
