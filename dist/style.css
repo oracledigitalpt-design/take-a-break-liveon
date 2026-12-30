@@ -164,12 +164,43 @@ button:disabled{opacity:.42;cursor:default}
   background:#f6f7ee;
   scroll-margin-top:76px;
 }
-.full-menu>h2 {
-  font:520 clamp(50px,9vw,132px)/.91 var(--display);
-  letter-spacing:-.075em;
-  margin:0 0 .22em;
+.gallery-cover {
+  position:relative;
+  isolation:isolate;
+  display:grid;
+  align-items:center;
+  min-height:clamp(340px,44vw,605px);
+  margin:calc(-1 * clamp(42px,8vw,108px)) calc(-1 * var(--edge)) 0;
+  padding:clamp(33px,6.6vw,86px) var(--edge);
+  overflow:hidden;
+  background:radial-gradient(ellipse at 68% 64%,#487a59 0%,#1f493a 49%,#14362d 100%);
+  color:#fff7e7;
 }
-.full-menu>p { margin:0 0 .6em; color:#3e5b50; }
+.gallery-cover-copy { z-index:2; width:min(45%,570px); }
+.gallery-cover-copy h2 {
+  font:520 clamp(63px,9vw,142px)/.79 var(--display);
+  letter-spacing:-.083em;
+  margin:0 0 .30em;
+}
+.gallery-cover-copy h2 em { color:#d5edba; font-weight:460; }
+.gallery-cover-copy p { margin:0 0 .7em; max-width:32ch; color:#f6f7e6; }
+.gallery-cover-art { position:absolute; inset:0 0 0 37%; pointer-events:none; }
+.gallery-halo {
+  position:absolute; top:5%; left:11%; width:min(34vw,520px); aspect-ratio:1; border-radius:50%;
+  background:radial-gradient(circle at 35% 29%,#edebae,#c2cd83 68%,#9fb875);
+  box-shadow:0 0 100px #cbd4912c;
+}
+.gallery-hero {
+  position:absolute; top:5%; right:6%; width:90%; height:86%; object-fit:contain;
+  transform:translateY(var(--gallery-travel,0px)) rotate(-5deg);
+  filter:drop-shadow(0 23px 26px #0e2e21a0);
+}
+.gallery-accent {
+  position:absolute; height:auto; object-fit:contain; filter:drop-shadow(0 10px 12px #112c2277);
+  transform:translateY(var(--gallery-drift,0px)) rotate(var(--turn));
+}
+.gallery-berry { top:15%; right:13%; width:clamp(46px,10vw,155px); --turn:17deg; }
+.gallery-fruit { bottom:8%; left:8%; width:clamp(60px,12vw,176px); --turn:-17deg; }
 .official-menu { font-size:.87rem; font-weight:650; text-underline-offset:.25em; }
 .full-menu-nav {
   margin:clamp(17px,4vw,36px) 0 clamp(25px,4vw,49px);
@@ -247,9 +278,45 @@ button:disabled{opacity:.42;cursor:default}
 @media (max-width:760px) {
   .product-stage { min-height:0; }
   .full-menu { scroll-margin-top:72px; }
+  .gallery-cover { display:block; min-height:0; padding-block:29px 12px; }
+  .gallery-cover-copy { position:relative; width:100%; }
+  .gallery-cover-copy h2 { font-size:clamp(60px,16vw,99px); }
+  .gallery-cover-copy p { font-size:.84rem; max-width:32ch; }
+  .gallery-cover-copy .official-menu { font-size:.76rem; }
+  .gallery-cover-art { position:relative; inset:auto; margin:7px calc(-1 * var(--edge)) 0; height:min(64vw,385px); }
+  .gallery-halo { top:1%; left:21%; width:min(57vw,355px); }
+  .gallery-hero { top:0; right:3%; width:94%; height:96%; }
+  .gallery-berry { top:6%; right:8%; width:14%; }
+  .gallery-fruit { bottom:11%; left:8%; width:18%; }
   .full-menu-nav ul { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:thin; gap:18px; }
   .full-menu-list { grid-template-columns:repeat(2,minmax(0,1fr)); gap:23px 13px; }
   .full-menu-image img { filter:drop-shadow(0 7px 6px #173a2b26); }
   .full-menu-copy h4 { font-size:clamp(19px,4.7vw,28px); }
   .full-menu-copy p { font-size:.79rem; }
+}
+
+/* Profundidade e luz na abertura e nas cenas do motor LIVEON existente. */
+.intro::before {
+  background:linear-gradient(90deg,#0d241df7 0%,#123228c9 28%,#14342942 55%,transparent 77%),linear-gradient(0deg,#101f1cd0,transparent 24%);
+}
+.start {
+  background:#e1ebc3;
+  color:#13372a;
+  padding:0 17px;
+  border-radius:99px;
+  text-decoration:none;
+  font-weight:750;
+}
+@media (hover:hover) { .start:hover { background:#fff3d4; } }
+.scene[data-art=burger] { --light:#9c5632;--deep:#472318;--giant:#ffdfaa; }
+.scene-hero { translate:var(--scene-x,0) var(--scene-y,0); }
+.scene-piece { translate:calc(var(--scene-x,0px) * -1.55) calc(var(--scene-y,0px) * -1.4); }
+.scene-piece:nth-of-type(4) { left:49%; top:17%; width:min(10vw,16vh); height:16%; z-index:2; rotate:-12deg; }
+.scene-piece:nth-of-type(5) { left:82%; top:68%; width:min(12vw,18vh); height:17%; z-index:2; rotate:14deg; }
+.checkout-direct { display:flex; align-items:center; width:fit-content; margin-top:5px; }
+@media(max-width:760px) {
+  .intro::before { background:linear-gradient(180deg,#0a2b23e8 0%,#0d2f26b3 22%,#0d2f264a 42%,transparent 61%,#0a1f16a6 92%,#0a1f16e8); }
+  .start { margin-top:9px; }
+  .scene-piece:nth-of-type(4) { left:15%; top:31%; width:18%; height:12%; }
+  .scene-piece:nth-of-type(5) { left:74%; top:57%; width:18%; height:12%; }
 }

@@ -1,5 +1,6 @@
-import { products, scenes } from './products.js?v=1';
-import { menuItems, menuSections } from './full-menu.js?v=1';
+import { mountReceipt } from './receipt.js?v=2';
+import { products, scenes } from './products.js?v=2';
+import { menuItems, menuSections } from './full-menu.js?v=2';
 import { sound, transitionSound, unlockSound } from './soundmotion.js?v=1';
 
 const byId = (id) => document.getElementById(id);
@@ -14,6 +15,7 @@ const image = (name) => './assets/' + name + '.webp';
 const cart = byId('cart');
 const key = 'take-a-break-cart-v1';
 const maxQuantity = 99;
+const receipt = mountReceipt({ brand: 'Take A Break', subtitle: 'Brunch & Café · Carcavelos' });
 let basket = loadBasket();
 let sceneIndex = -1;
 let sceneTimer;
@@ -83,6 +85,25 @@ for (const product of products) {
   artwork.push(preview);
 }
 Promise.allSettled(artwork.map((item) => item.decode?.()));
+
+let depthFrame = 0;
+experience.addEventListener('pointermove', (event) => {
+  if (reduced.matches || event.pointerType !== 'mouse' || depthFrame) return;
+  const { clientX, clientY } = event;
+  depthFrame = requestAnimationFrame(() => {
+    depthFrame = 0;
+    experience.style.setProperty('--scene-x', `${(clientX / innerWidth - .5) * 22}px`);
+    experience.style.setProperty('--scene-y', `${(clientY / innerHeight - .5) * 14}px`);
+  });
+});
+function resetDepth() {
+  cancelAnimationFrame(depthFrame);
+  depthFrame = 0;
+  experience.style.removeProperty('--scene-x');
+  experience.style.removeProperty('--scene-y');
+}
+experience.addEventListener('pointerleave', resetDepth);
+reduced.addEventListener('change', resetDepth);
 
 function cancelPanelMotion() {
   panelAnimations.forEach((animation) => animation.cancel());
@@ -301,6 +322,12 @@ byId('basket').addEventListener('click', () => {
   renderBasket();
   cart.showModal();
 });
+byId('print-receipt').addEventListener('click', () => {
+  const items = menuItems.filter(({ id }) => basket[id] > 0).map(({ id, name, cents }) => ({
+    name, unitCents: cents, quantity: basket[id]
+  }));
+  receipt.open({ items, checkoutUrl: byId('whatsapp').href });
+});
 byId('close-cart').addEventListener('click', () => cart.close());
 cart.addEventListener('click', (event) => {
   if (event.target !== cart) return;
@@ -433,6 +460,31 @@ for (const [index, section] of menuSections.entries()) {
   category.append(label, list);
   gallery.append(category);
 }
+
+const galleryArt = document.querySelector('.gallery-cover-art');
+let galleryVisible = false;
+let galleryFrame = 0;
+function moveGalleryArt() {
+  if (!galleryVisible || galleryFrame || reduced.matches) return;
+  galleryFrame = requestAnimationFrame(() => {
+    galleryFrame = 0;
+    const { top, height } = galleryArt.getBoundingClientRect();
+    const offset = Math.max(-1, Math.min(1, (innerHeight / 2 - top - height / 2) / innerHeight));
+    galleryArt.style.setProperty('--gallery-travel', `${offset * 30}px`);
+    galleryArt.style.setProperty('--gallery-drift', `${offset * -42}px`);
+  });
+}
+new IntersectionObserver(([entry]) => {
+  galleryVisible = entry.isIntersecting;
+  moveGalleryArt();
+}).observe(galleryArt);
+addEventListener('scroll', moveGalleryArt, { passive: true });
+reduced.addEventListener('change', () => {
+  if (reduced.matches) {
+    galleryArt.style.removeProperty('--gallery-travel');
+    galleryArt.style.removeProperty('--gallery-drift');
+  } else moveGalleryArt();
+});
 
 // A direct link to the ementa (or a category) also opens the menu from the cover.
 const initialSection = location.hash.slice(1);
