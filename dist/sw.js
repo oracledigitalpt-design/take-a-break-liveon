@@ -1,7 +1,8 @@
-const cacheName = 'take-a-break-v1';
+const cacheName = 'take-a-break-v2';
 const essential = [
-  './', './style.css?v=1', './app.js?v=1', './products.js?v=1', './full-menu.js?v=1', './soundmotion.js?v=1',
-  './assets/cover.webp', './assets/cover-mobile.webp', './assets/brand.webp',
+  './', './style.css?v=2', './app.js?v=2', './products.js?v=2', './full-menu.js?v=2', './soundmotion.js?v=1',
+  './receipt.js?v=2', './receipt.css?v=2',
+  './assets/menu/mascarpone.webp', './assets/brand.webp',
   './assets/pancakes.webp', './assets/tartare.webp', './assets/latte.webp', './assets/burger.webp',
   './assets/berries.webp', './assets/raspberry.webp', './assets/avocado.webp', './assets/sprouts.webp',
   './assets/beet.webp', './assets/ginger.webp', './assets/icon-192.png', './assets/icon-512.png',
@@ -22,7 +23,14 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(fetch(event.request).catch(() => caches.match('./')));
     return;
   }
-  event.respondWith(caches.open(cacheName).then(async (cache) =>
-    (await cache.match(event.request)) || fetch(event.request)
-  ));
+  event.respondWith(caches.open(cacheName).then(async (cache) => {
+    const saved = await cache.match(event.request);
+    if (saved) return saved;
+    const response = await fetch(event.request);
+    if (response.ok && event.request.url.startsWith(new URL('assets/menu/', self.registration.scope).href)) {
+      // Cache the catalogue assets as they are viewed, without preloading the full menu.
+      try { await cache.put(event.request, response.clone()); } catch {}
+    }
+    return response;
+  }));
 });

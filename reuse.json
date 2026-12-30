@@ -1,0 +1,134 @@
+{
+  "pancakes": [
+    "project",
+    "pancakes"
+  ],
+  "burger": [
+    "project",
+    "burger"
+  ],
+  "tartare": [
+    "project",
+    "tartare"
+  ],
+  "latte": [
+    "project",
+    "latte"
+  ],
+  "avocado": [
+    "project",
+    "avocado"
+  ],
+  "rocket": [
+    "mcafe",
+    "rucula"
+  ],
+  "soup": [
+    "mcafe",
+    "sopa"
+  ],
+  "espresso": [
+    "mcafe",
+    "expresso"
+  ],
+  "americano": [
+    "mcafe",
+    "abatanado"
+  ],
+  "flat-white": [
+    "mcafe",
+    "meia-leite"
+  ],
+  "tea": [
+    "mcafe",
+    "tea"
+  ],
+  "cappuccino": [
+    "mcafe",
+    "cappuccino"
+  ],
+  "iced-coffee": [
+    "mcafe",
+    "iced-coffee"
+  ],
+  "mocha": [
+    "mcafe",
+    "mochaccino"
+  ],
+  "golden-latte": [
+    "mcafe",
+    "golden-latte"
+  ],
+  "matcha-latte": [
+    "mcafe",
+    "matcha-latte"
+  ],
+  "chai-latte": [
+    "mcafe",
+    "chai-latte"
+  ],
+  "water": [
+    "beach",
+    "agua"
+  ],
+  "sparkling-water": [
+    "beach",
+    "agua-pedras"
+  ],
+  "cola": [
+    "beach",
+    "coca-cola"
+  ],
+  "7up": [
+    "beach",
+    "seven-up"
+  ],
+  "kombucha": [
+    "mcafe",
+    "kombucha"
+  ],
+  "craft-soda": [
+    "mcafe",
+    "why-not"
+  ],
+  "orange-juice": [
+    "beach",
+    "sumo-laranja"
+  ],
+  "iced-tea": [
+    "mcafe",
+    "iced-tea"
+  ],
+  "daily-juice": [
+    "mcafe",
+    "sumo-dia"
+  ],
+  "cider": [
+    "mcafe",
+    "cidra"
+  ],
+  "craft-beer": [
+    "mcafe",
+    "musa"
+  ],
+  "mojito": [
+    "beach",
+    "mojito"
+  ],
+  "sangria": [
+    "beach",
+    "sangria-grande"
+  ],
+  "pistachio-latte": [
+    "generic",
+    "cafes-especiais-07"
+  ],
+  "iced-matcha": [
+    "generic",
+    "cafetaria-03"
+  ],
+  "affogato": [
+    "generic",
+    "cafes-especiais-01"
+  ]
+}

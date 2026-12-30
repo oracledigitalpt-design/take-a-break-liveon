@@ -1,4 +1,4 @@
-import { products } from './products.js?v=1';
+import { products } from './products.js?v=2';
 
 const featured = Object.fromEntries(products.map((product) => [product.id, product]));
 
