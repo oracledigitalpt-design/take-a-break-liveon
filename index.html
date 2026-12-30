@@ -15,13 +15,19 @@
   <link rel="stylesheet" href="./receipt.css?v=2">
   <title>Take A Break — A pausa perfeita</title>
   <script type="module" src="./app.js?v=5"></script>
+  <style id="ios-header-focus-fix">
+    #menu-title:focus:not(:focus-visible), #menu-title:focus { outline: none; }
+    .brand, .brand img { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+    .brand img { pointer-events: none; }
+    @supports (-webkit-touch-callout: none) { .brand:focus:not(:focus-visible) { outline: none; } }
+  </style>
 </head>
 <body>
   <main>
     <div id="experience">
       <header class="masthead">
         <a href="./" id="home" class="brand" aria-label="Take A Break, início">
-          <img src="./assets/brand.webp" alt="" width="44" height="44">
+          <img src="./assets/brand.webp" draggable="false" alt="" width="44" height="44">
           <span>TAKE A<br>BREAK</span>
         </a>
         <span class="mast-location">Brunch & Café · Carcavelos</span>
@@ -59,7 +65,7 @@
     <section id="menu" hidden aria-labelledby="menu-title">
       <header class="menu-header">
         <button class="brand" type="button" data-replay aria-label="Take A Break, regressar à experiência">
-          <img src="./assets/brand.webp" alt="" width="44" height="44">
+          <img src="./assets/brand.webp" draggable="false" alt="" width="44" height="44">
           <span>TAKE A<br>BREAK</span>
         </button>
         <h2 id="menu-title" tabindex="-1">A ementa</h2>
