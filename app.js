@@ -1,5 +1,6 @@
-import { products, scenes } from './products.js?v=1';
-import { menuItems, menuSections } from './full-menu.js?v=1';
+import { mountReceipt } from './receipt.js?v=2';
+import { products, scenes } from './products.js?v=2';
+import { menuItems, menuSections } from './full-menu.js?v=2';
 import { sound, transitionSound, unlockSound } from './soundmotion.js?v=1';
 
 const byId = (id) => document.getElementById(id);
@@ -14,6 +15,7 @@ const image = (name) => './assets/' + name + '.webp';
 const cart = byId('cart');
 const key = 'take-a-break-cart-v1';
 const maxQuantity = 99;
+const receipt = mountReceipt({ brand: 'Take A Break', subtitle: 'Brunch & Café · Carcavelos' });
 let basket = loadBasket();
 let sceneIndex = -1;
 let sceneTimer;
@@ -57,8 +59,8 @@ const panels = scenes.map((scene, index) => {
       <h2 tabindex="-1">${scene.product.name}</h2>
       <p>${scene.product.description}</p>
     </div>
-    <img class="scene-hero" src="${image(scene.product.id)}" alt="${scene.product.name}, imagem ilustrativa" decoding="async">
-    ${scene.pieces.map((piece) => `<img class="scene-piece" src="${image(piece)}" alt="" decoding="async">`).join('')}
+    <img class="scene-hero" src="${image(scene.product.id)}" alt="${scene.product.name}, imagem ilustrativa" loading="lazy" decoding="async">
+    ${scene.pieces.map((piece) => `<img class="scene-piece" src="${image(piece)}" alt="" loading="lazy" decoding="async">`).join('')}
   `;
   byId('scenes').append(section);
   const marker = control('', () => setScene(index, true));
@@ -75,14 +77,35 @@ const tabs = products.map(({ name }, index) => {
 const photo = byId('product-photo');
 const productVisual = document.querySelector('.product-visual');
 const dialogItems = byId('cart-items');
-const artwork = [...document.querySelectorAll('.scene img')];
-for (const product of products) {
-  if (scenes.some((scene) => scene.product === product)) continue;
-  const preview = new Image();
-  preview.src = image(product.id);
-  artwork.push(preview);
+function warmScene(panel) {
+  if (!panel) return;
+  for (const artwork of panel.querySelectorAll('img[loading="lazy"]')) artwork.loading = 'eager';
 }
-Promise.allSettled(artwork.map((item) => item.decode?.()));
+const openingPhoto = cover.querySelector('.cover-pancakes');
+openingPhoto.decode().catch(() => {}).then(() => {
+  const warm = () => warmScene(panels[0]);
+  if ('requestIdleCallback' in window) requestIdleCallback(warm, { timeout: 900 });
+  else setTimeout(warm, 120);
+});
+
+let depthFrame = 0;
+experience.addEventListener('pointermove', (event) => {
+  if (reduced.matches || event.pointerType !== 'mouse' || depthFrame) return;
+  const { clientX, clientY } = event;
+  depthFrame = requestAnimationFrame(() => {
+    depthFrame = 0;
+    experience.style.setProperty('--scene-x', `${(clientX / innerWidth - .5) * 22}px`);
+    experience.style.setProperty('--scene-y', `${(clientY / innerHeight - .5) * 14}px`);
+  });
+});
+function resetDepth() {
+  cancelAnimationFrame(depthFrame);
+  depthFrame = 0;
+  experience.style.removeProperty('--scene-x');
+  experience.style.removeProperty('--scene-y');
+}
+experience.addEventListener('pointerleave', resetDepth);
+reduced.addEventListener('change', resetDepth);
 
 function cancelPanelMotion() {
   panelAnimations.forEach((animation) => animation.cancel());
@@ -107,6 +130,8 @@ function setScene(index, manual = false, focusHeading = false) {
   cancelPanelMotion();
   const outgoing = panels[sceneIndex] || cover;
   const incoming = panels[index] || cover;
+  warmScene(panels[index]);
+  warmScene(panels[index + 1]);
   const direction = index > sceneIndex ? 1 : -1;
   sceneIndex = index;
   outgoing.inert = true;
@@ -301,6 +326,12 @@ byId('basket').addEventListener('click', () => {
   renderBasket();
   cart.showModal();
 });
+byId('print-receipt').addEventListener('click', () => {
+  const items = menuItems.filter(({ id }) => basket[id] > 0).map(({ id, name, cents }) => ({
+    name, unitCents: cents, quantity: basket[id]
+  }));
+  receipt.open({ items, checkoutUrl: byId('whatsapp').href });
+});
 byId('close-cart').addEventListener('click', () => cart.close());
 cart.addEventListener('click', (event) => {
   if (event.target !== cart) return;
@@ -371,16 +402,42 @@ window.addEventListener('keydown', (event) => {
   }
 });
 
-for (const section of menuSections) {
-  const category = document.createElement('details');
-  const label = document.createElement('summary');
+const existingMenuPhotos = new Set([...products.map(({ id }) => id), 'avocado']);
+const categoryNav = byId('full-menu-nav');
+const gallery = byId('full-menu-categories');
+
+for (const [index, section] of menuSections.entries()) {
+  const id = `categoria-${index + 1}`;
+  const label = document.createElement('h3');
+  label.id = id;
   label.textContent = section.name;
+  const link = document.createElement('a');
+  link.href = `#${id}`;
+  link.textContent = section.name;
+  const linkItem = document.createElement('li');
+  linkItem.append(link);
+  categoryNav.append(linkItem);
+
+  const category = document.createElement('section');
+  category.className = 'full-menu-category';
+  category.setAttribute('aria-labelledby', id);
   const list = document.createElement('ul');
   list.className = 'full-menu-list';
   for (const item of section.items) {
     const row = document.createElement('li');
+    const imageFrame = document.createElement('div');
+    imageFrame.className = 'full-menu-image';
+    const picture = document.createElement('img');
+    picture.src = existingMenuPhotos.has(item.id) ? image(item.id) : image(`menu/${item.id}`);
+    picture.alt = '';
+    picture.loading = 'lazy';
+    picture.decoding = 'async';
+    picture.width = 480;
+    picture.height = 360;
+    imageFrame.append(picture);
     const copy = document.createElement('div');
-    const name = document.createElement('h3');
+    copy.className = 'full-menu-copy';
+    const name = document.createElement('h4');
     name.textContent = item.name;
     copy.append(name);
     if (item.description) {
@@ -388,22 +445,61 @@ for (const section of menuSections) {
       description.textContent = item.description;
       copy.append(description);
     }
+    const order = document.createElement('div');
+    order.className = 'full-menu-order';
     const cost = document.createElement('span');
     cost.className = 'full-price';
     cost.textContent = price(item.cents);
     const add = control('+', () => {
       if (!changeBasket(item, 1)) return;
       sound('add');
-      add.animate?.([{ opacity: .4 }, { opacity: 1 }], 260);
+      if (!reduced.matches) add.animate?.([{ transform: 'scale(.88)' }, { transform: 'scale(1)' }], 210);
     });
     add.className = 'full-menu-add';
     add.setAttribute('aria-label', 'Adicionar ' + item.name);
-    row.append(copy, cost, add);
+    order.append(cost, add);
+    row.append(imageFrame, copy, order);
     list.append(row);
   }
   category.append(label, list);
-  byId('full-menu-categories').append(category);
+  gallery.append(category);
 }
+
+const galleryArt = document.querySelector('.gallery-cover-art');
+let galleryVisible = false;
+let galleryFrame = 0;
+function moveGalleryArt() {
+  if (!galleryVisible || galleryFrame || reduced.matches) return;
+  galleryFrame = requestAnimationFrame(() => {
+    galleryFrame = 0;
+    const { top, height } = galleryArt.getBoundingClientRect();
+    const offset = Math.max(-1, Math.min(1, (innerHeight / 2 - top - height / 2) / innerHeight));
+    galleryArt.style.setProperty('--gallery-travel', `${offset * 30}px`);
+    galleryArt.style.setProperty('--gallery-drift', `${offset * -42}px`);
+  });
+}
+new IntersectionObserver(([entry]) => {
+  galleryVisible = entry.isIntersecting;
+  moveGalleryArt();
+}).observe(galleryArt);
+addEventListener('scroll', moveGalleryArt, { passive: true });
+reduced.addEventListener('change', () => {
+  if (reduced.matches) {
+    galleryArt.style.removeProperty('--gallery-travel');
+    galleryArt.style.removeProperty('--gallery-drift');
+  } else moveGalleryArt();
+});
+
+// A direct link to the ementa (or a category) also opens the menu from the cover.
+const initialSection = location.hash.slice(1);
+if (initialSection === 'ementa-completa' || /^categoria-\d{1,2}$/.test(initialSection)) {
+  const target = byId(initialSection);
+  if (target) {
+    openMenu();
+    requestAnimationFrame(() => target.scrollIntoView());
+  }
+}
+
 byId('back-to-featured').addEventListener('click', () => {
   byId('menu-title').focus({ preventScroll: true });
   window.scrollTo(0, 0);
@@ -412,5 +508,5 @@ byId('back-to-featured').addEventListener('click', () => {
 showProduct(0);
 renderBasket();
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('./sw.js?v=1').catch(() => {});
+  navigator.serviceWorker.register('./sw.js?v=2').catch(() => {});
 }

@@ -9,11 +9,12 @@
   <link rel="icon" href="./assets/icon-192.png">
   <link rel="apple-touch-icon" href="./assets/icon-192.png">
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="preload" as="image" href="./assets/cover.webp">
+  <link rel="preload" as="image" href="./assets/pancakes.webp" fetchpriority="high">
   <link rel="preload" as="font" href="./fonts/bodoni-moda-latin-wght-normal.woff2" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./style.css?v=1">
+  <link rel="stylesheet" href="./style.css?v=2">
+  <link rel="stylesheet" href="./receipt.css?v=2">
   <title>Take A Break — A pausa perfeita</title>
-  <script type="module" src="./app.js?v=1"></script>
+  <script type="module" src="./app.js?v=2"></script>
 </head>
 <body>
   <main>
@@ -27,6 +28,14 @@
         <button class="text-button" data-menu>Ver a ementa</button>
       </header>
       <section id="cover" class="intro panel current" aria-labelledby="cover-title">
+        <div class="cover-orbit" aria-hidden="true">
+          <span class="cover-glow"></span><span class="cover-ring"></span>
+          <img class="cover-layer cover-pancakes" src="./assets/pancakes.webp" fetchpriority="high" alt="">
+          <img class="cover-layer cover-latte" src="./assets/latte.webp" decoding="async" alt="">
+          <img class="cover-layer cover-berries" src="./assets/berries.webp" decoding="async" alt="">
+          <img class="cover-layer cover-raspberry" src="./assets/raspberry.webp" decoding="async" alt="">
+          <img class="cover-layer cover-mascarpone" src="./assets/menu/mascarpone.webp" decoding="async" alt="">
+        </div>
         <div class="cover-copy">
           <p class="eyebrow">Brunch & Café · Carcavelos</p>
           <h1 id="cover-title">A pausa<br><em>perfeita.</em></h1>
@@ -86,9 +95,20 @@
         <a href="https://linktr.ee/takeabreakcarcavelos" target="_blank" rel="noopener">Take A Break no Linktree</a>
       </footer>
       <section id="ementa-completa" class="full-menu" aria-labelledby="full-menu-title">
-        <h2 id="full-menu-title" tabindex="-1">Ementa completa</h2>
-        <p>Preços da ementa oficial. Imagens ilustrativas. Pedidos em demonstração.</p>
-        <a class="official-menu" target="_blank" rel="noopener" href="https://drive.google.com/file/d/1jv91FIyn9HvYhhgai9mU1gpGm46ip3oa/view?usp=sharing">Consultar ementa oficial PT/EN e indicações alimentares</a>
+        <div class="gallery-cover">
+          <div class="gallery-cover-copy">
+            <h2 id="full-menu-title" tabindex="-1">Ementa<br><em>completa.</em></h2>
+            <p>Preços da ementa oficial. Imagens ilustrativas. Pedidos em demonstração.</p>
+            <a class="official-menu" target="_blank" rel="noopener" href="https://drive.google.com/file/d/1jv91FIyn9HvYhhgai9mU1gpGm46ip3oa/view?usp=sharing">Consultar ementa oficial PT/EN e indicações alimentares</a>
+          </div>
+          <div class="gallery-cover-art" aria-hidden="true">
+            <span class="gallery-halo"></span>
+            <img class="gallery-hero" src="./assets/menu/breakfast.webp" alt="" width="540" height="420" loading="lazy" decoding="async">
+            <img class="gallery-accent gallery-berry" src="./assets/raspberry.webp" alt="" width="132" height="132" loading="lazy" decoding="async">
+            <img class="gallery-accent gallery-fruit" src="./assets/berries.webp" alt="" width="180" height="150" loading="lazy" decoding="async">
+          </div>
+        </div>
+        <nav class="full-menu-nav" aria-label="Categorias da ementa completa"><ul id="full-menu-nav"></ul></nav>
         <div id="full-menu-categories"></div>
         <button class="text-button" id="back-to-featured">Voltar aos destaques</button>
       </section>
@@ -104,7 +124,8 @@
     <div id="cart-checkout" hidden>
       <p class="cart-total"><span>Total</span><strong id="cart-total"></strong></p>
       <p class="checkout-note">Demonstração. O WhatsApp abre com a mensagem pronta para escolheres um destinatário.</p>
-      <a class="filled" id="whatsapp" target="_blank" rel="noopener">Preparar no WhatsApp</a>
+      <button class="filled" id="print-receipt" type="button">Ver talão animado</button>
+      <a class="text-button checkout-direct" id="whatsapp" target="_blank" rel="noopener">Preparar no WhatsApp</a>
     </div>
   </dialog>
   <p id="status" class="visually-hidden" role="status"></p>
