@@ -242,26 +242,38 @@ function renderQuantity() {
   byId('add').textContent = 'Adicionar';
 }
 
-function renderBasket(focusId, focusDelta) {
-  const entries = menuItems.filter(({ id }) => basket[id] > 0);
-  const count = entries.reduce((sum, { id }) => sum + basket[id], 0);
-  byId('basket-count').textContent = count;
-  byId('basket').setAttribute('aria-label', `Carrinho, ${count} ${count === 1 ? 'artigo' : 'artigos'}`);
-  byId('cart-checkout').hidden = !count;
-  dialogItems.replaceChildren();
+const basketButton = byId('basket');
+const basketCount = byId('basket-count');
+const basketFeedback = byId('basket-feedback');
+let feedbackTimer;
+const buttonTimers = new WeakMap();
+const basketEntries = () => menuItems.filter(({ id }) => basket[id] > 0);
 
-  if (!count) {
+function updateBasketBadge() {
+  const count = Object.values(basket).reduce((sum, value) => sum + value, 0);
+  basketCount.textContent = count;
+  basketButton.setAttribute('aria-label', `Carrinho, ${count} ${count === 1 ? 'artigo' : 'artigos'}`);
+}
+
+function updateCheckout(entries) {
+  byId('cart-checkout').hidden = !entries.length;
+  if (!entries.length) return;
+  const total = entries.reduce((sum, { id, cents }) => sum + basket[id] * cents, 0);
+  byId('cart-total').textContent = price(total);
+  const lines = entries.map(({ id, name, cents }) => `${basket[id]} × ${name} — ${price(basket[id] * cents)}`);
+  const message = ['Demonstração Take A Break | NINEBOOT LIVEON', '', ...lines, '', 'Total: ' + price(total)].join('\n');
+  byId('whatsapp').href = 'https://wa.me/?text=' + encodeURIComponent(message);
+}
+
+function renderBasket() {
+  const entries = basketEntries();
+  const content = document.createDocumentFragment();
+  if (!entries.length) {
     const empty = document.createElement('p');
     empty.textContent = 'O carrinho está vazio.';
-    dialogItems.append(empty);
-    if (cart.open && focusId) byId('close-cart').focus();
-    return;
+    content.append(empty);
   }
-
-  const total = entries.reduce((sum, { id, cents }) => sum + basket[id] * cents, 0);
-  let nextFocus;
   for (const product of entries) {
-    const countForProduct = basket[product.id];
     const row = document.createElement('div');
     row.className = 'cart-row';
     const name = document.createElement('span');
@@ -269,33 +281,61 @@ function renderBasket(focusId, focusDelta) {
     const stepper = document.createElement('div');
     stepper.className = 'cart-quantity';
     const amount = document.createElement('span');
-    amount.textContent = countForProduct;
-    const decrease = control('−', () => changeBasket(product, -1, true));
+    amount.textContent = basket[product.id];
+    const decrease = control('−', () => step(-1));
     decrease.setAttribute('aria-label', 'Retirar uma unidade de ' + product.name);
-    const increase = control('+', () => changeBasket(product, 1, true));
+    const increase = control('+', () => step(1));
     increase.setAttribute('aria-label', 'Adicionar uma unidade de ' + product.name);
-    increase.disabled = countForProduct >= maxQuantity;
+    increase.disabled = basket[product.id] >= maxQuantity;
+    function step(delta) {
+      if (!changeBasket(product, delta)) return;
+      const count = basket[product.id] || 0;
+      if (count) {
+        amount.textContent = count;
+        increase.disabled = count >= maxQuantity;
+        if (increase.disabled && delta > 0) decrease.focus({ preventScroll: true });
+        updateCheckout(basketEntries());
+      } else {
+        const nextControl = (row.nextElementSibling || row.previousElementSibling)?.querySelector('button');
+        row.remove();
+        if (dialogItems.childElementCount) updateCheckout(basketEntries());
+        else renderBasket();
+        (nextControl || byId('close-cart')).focus({ preventScroll: true });
+      }
+    }
     stepper.append(decrease, amount, increase);
     row.append(name, stepper);
-    dialogItems.append(row);
-    if (focusId === product.id) nextFocus = focusDelta < 0 || increase.disabled ? decrease : increase;
+    content.append(row);
   }
-  byId('cart-total').textContent = price(total);
-  const lines = entries.map(({ id, name, cents }) => `${basket[id]} × ${name} — ${price(basket[id] * cents)}`);
-  const message = ['Demonstração Take A Break | NINEBOOT LIVEON', '', ...lines, '', 'Total: ' + price(total)].join('\n');
-  byId('whatsapp').href = 'https://wa.me/?text=' + encodeURIComponent(message);
-  if (cart.open && focusId) (nextFocus || byId('close-cart')).focus();
+  dialogItems.replaceChildren(content);
+  updateCheckout(entries);
 }
 
-function changeBasket(product, delta, keepFocus = false) {
+function changeBasket(product, delta) {
   const current = basket[product.id] || 0;
   const next = Math.max(0, Math.min(maxQuantity, current + delta));
   if (next === current) return false;
-  basket[product.id] = next;
+  if (next) basket[product.id] = next;
+  else delete basket[product.id];
+  updateBasketBadge();
   try { localStorage.setItem(key, JSON.stringify(basket)); } catch {}
-  renderBasket(keepFocus ? product.id : undefined, delta);
   announce(product.name + ', ' + next + ' no carrinho');
   return true;
+}
+
+function addToBasket(product, quantity, button) {
+  const previous = basket[product.id] || 0;
+  const added = changeBasket(product, quantity);
+  const message = added ? `${basket[product.id] - previous} × ${product.name} no carrinho` : 'Limite de 99 unidades por artigo.';
+  basketFeedback.textContent = message;
+  basketFeedback.hidden = false;
+  clearTimeout(feedbackTimer);
+  feedbackTimer = setTimeout(() => { basketFeedback.hidden = true; }, 2200);
+  if (!added) { announce(message); return; }
+  sound('add');
+  button.dataset.added = '';
+  clearTimeout(buttonTimers.get(button));
+  buttonTimers.set(button, setTimeout(() => delete button.dataset.added, 720));
 }
 
 for (const event of ['pointerdown', 'touchend', 'keydown', 'wheel']) {
@@ -314,15 +354,9 @@ document.querySelector('.product-prev').addEventListener('click', () => showProd
 document.querySelector('.product-next').addEventListener('click', () => showProduct(productIndex + 1, 1));
 byId('minus').addEventListener('click', () => { quantity--; renderQuantity(); sound('touch'); });
 byId('plus').addEventListener('click', () => { quantity++; renderQuantity(); sound('touch'); });
-byId('add').addEventListener('click', () => {
-  if (changeBasket(products[productIndex], quantity)) {
-    sound('add');
-    byId('add').textContent = 'Adicionado';
-  } else {
-    announce('Limite de 99 unidades por produto.');
-  }
-});
+byId('add').addEventListener('click', event => addToBasket(products[productIndex], quantity, event.currentTarget));
 byId('basket').addEventListener('click', () => {
+  basketFeedback.hidden = true;
   renderBasket();
   cart.showModal();
 });
@@ -450,11 +484,7 @@ for (const [index, section] of menuSections.entries()) {
     const cost = document.createElement('span');
     cost.className = 'full-price';
     cost.textContent = price(item.cents);
-    const add = control('+', () => {
-      if (!changeBasket(item, 1)) return;
-      sound('add');
-      if (!reduced.matches) add.animate?.([{ transform: 'scale(.88)' }, { transform: 'scale(1)' }], 210);
-    });
+    const add = control('+', (event) => addToBasket(item, 1, event.currentTarget));
     add.className = 'full-menu-add';
     add.setAttribute('aria-label', 'Adicionar ' + item.name);
     order.append(cost, add);
@@ -506,7 +536,7 @@ byId('back-to-featured').addEventListener('click', () => {
 });
 
 showProduct(0);
-renderBasket();
+updateBasketBadge();
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('./sw.js?v=4').catch(() => {});
+  navigator.serviceWorker.register('./sw.js?v=5').catch(() => {});
 }

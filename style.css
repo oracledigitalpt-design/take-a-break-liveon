@@ -388,3 +388,16 @@ button:disabled{opacity:.42;cursor:default}
   .full-menu-nav { top:calc(64px + env(safe-area-inset-top)); }
   .full-menu-category>h3 { scroll-margin-top:calc(132px + env(safe-area-inset-top)); }
 }
+
+/* Feedback imediato para toques na ementa e seleção repetida no carrinho. */
+#add, .cart-quantity button { touch-action:manipulation; }
+.full-menu-add { flex:0 0 44px; display:inline-grid; place-items:center; }
+.full-menu-add[data-added] { background:#153b32; color:#fff; font-size:0; }
+.full-menu-add[data-added]::after { content:'✓'; font-size:1.1rem; }
+#add[data-added]::after { content:' ✓'; }
+#basket-feedback {
+  position:fixed; z-index:12; inset:auto var(--edge) max(16px,env(safe-area-inset-bottom)) auto;
+  max-width:min(360px,calc(100vw - 2 * var(--edge))); margin:0; padding:10px 15px;
+  border-radius:8px; background:#153b32; color:#fff; font-size:.88rem;
+  box-shadow:0 6px 24px #09291f40; pointer-events:none;
+}
