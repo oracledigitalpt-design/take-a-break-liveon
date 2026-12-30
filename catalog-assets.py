@@ -53,7 +53,13 @@ def split(name, paths):
     source = atlases / f'{name}.png'
     with Image.open(source) as image:
         alpha = np.asarray(image.getchannel('A'))
-    assert alpha.min() == 0 and alpha.max() > 245, name
+    assert alpha.max() > 245, name
+    # Some atlases retain a faint translucent backing. Remove it from the exported
+    # alpha channel while keeping the ImageGen PNG intact and preserving soft edges.
+    cutoff = 8 if alpha.min() == 0 else 126
+    if cutoff > 8:
+        alpha = (np.maximum(alpha.astype(float) - cutoff, 0) * (255 / (255 - cutoff))).astype(np.uint8)
+    alpha_level = 'u<=8/255?0:u' if cutoff == 8 else f'max(0,(u-{cutoff}/255)/(1-{cutoff}/255))'
     boxes = min((cells(alpha, rows, columns), cells(alpha, rows, columns, True)),
                 key=lambda bbox: count_edge_pixels(alpha, bbox))
     assert count_edge_pixels(alpha, boxes) < 70, (name, count_edge_pixels(alpha, boxes))
@@ -64,7 +70,7 @@ def split(name, paths):
         right, bottom = min(x2, x1 + int(x.max()) + 7), min(y2, y1 + int(y.max()) + 7)
         target = media / f'{key}.webp'
         subprocess.run(['magick', str(source), '-crop', f'{right-left}x{bottom-top}+{left}+{top}', '+repage',
-                        '-channel', 'A', '-fx', 'u<=8/255?0:u', '+channel', '-bordercolor', 'none', '-border', '5',
+                        '-channel', 'A', '-fx', alpha_level, '+channel', '-bordercolor', 'none', '-border', '5',
                         '-resize', '540x540>', '-strip', '-quality', '83', '-define', 'webp:alpha-quality=94', str(target)], check=True)
         with Image.open(target) as item:
             assert item.mode == 'RGBA' and item.getchannel('A').getextrema()[0] == 0, key

@@ -296,9 +296,6 @@ button:disabled{opacity:.42;cursor:default}
 }
 
 /* Profundidade e luz na abertura e nas cenas do motor LIVEON existente. */
-.intro::before {
-  background:linear-gradient(90deg,#0d241df7 0%,#123228c9 28%,#14342942 55%,transparent 77%),linear-gradient(0deg,#101f1cd0,transparent 24%);
-}
 .start {
   background:#e1ebc3;
   color:#13372a;
@@ -315,8 +312,81 @@ button:disabled{opacity:.42;cursor:default}
 .scene-piece:nth-of-type(5) { left:82%; top:68%; width:min(12vw,18vh); height:17%; z-index:2; rotate:14deg; }
 .checkout-direct { display:flex; align-items:center; width:fit-content; margin-top:5px; }
 @media(max-width:760px) {
-  .intro::before { background:linear-gradient(180deg,#0a2b23e8 0%,#0d2f26b3 22%,#0d2f264a 42%,transparent 61%,#0a1f16a6 92%,#0a1f16e8); }
   .start { margin-top:9px; }
   .scene-piece:nth-of-type(4) { left:15%; top:31%; width:18%; height:12%; }
   .scene-piece:nth-of-type(5) { left:74%; top:57%; width:18%; height:12%; }
+}
+
+/* Panquecas, café e ingredientes em planos independentes na abertura. */
+#cover {
+  background:radial-gradient(ellipse at 70% 51%,#38765b 0%,#205540 35%,#122f29 71%,#0e2420 100%);
+  color:#fff9e9;
+}
+#cover::before {
+  background:radial-gradient(ellipse at 73% 80%,#ca85632e,transparent 58%),linear-gradient(119deg,#071d1a42,transparent 57%);
+}
+.cover-copy { z-index:5; }
+.cover-copy h1 em { color:#bfe7c2; }
+.cover-orbit { position:absolute; inset:3% 0 3% 32%; pointer-events:none; }
+.cover-glow,.cover-ring { position:absolute; display:block; }
+.cover-glow {
+  aspect-ratio:1;
+  width:clamp(340px,43vw,720px);
+  top:50%; left:51%; transform:translate(-50%,-50%);
+  border-radius:50%;
+  background:radial-gradient(circle at 41% 36%,#b4d597 0%,#709a65 38%,#467958 61%,#286c4610 74%);
+  opacity:.75;
+}
+.cover-ring {
+  width:clamp(455px,55vw,960px); height:43%; top:53%; left:52%;
+  border:1px solid #d5efb249; border-radius:50%;
+  transform:translate(-50%,-50%) rotate(-21deg);
+  box-shadow:0 6px 40px #d5efb218,0 -1px 14px #b5ce9e28 inset;
+}
+.cover-layer {
+  position:absolute; display:block; object-fit:contain; transform-origin:center;
+  filter:drop-shadow(0 16px 21px #0b211ab3);
+  translate:calc(var(--scene-x,0px) * var(--depth,1)) calc(var(--scene-y,0px) * var(--depth,1));
+  animation:cover-drift var(--tempo,7s) ease-in-out infinite alternate;
+  animation-delay:var(--offset,0s);
+}
+.cover-pancakes { width:76%;height:78%;left:10%;top:9%;z-index:3;--turn:-8deg;--depth:1.1;--travel:-14px; }
+.cover-latte { width:25%;height:52%;left:72%;top:3%;z-index:2;--turn:14deg;--depth:.52;--travel:-18px;--tempo:8s;--offset:-3s; }
+.cover-berries { width:24%;height:24%;left:9%;bottom:9%;z-index:4;--turn:-18deg;--depth:1.7;--travel:-14px;--tempo:5s;--offset:-2s; }
+.cover-raspberry { width:14%;height:17%;left:24%;top:14%;z-index:2;--turn:-11deg;--depth:-1;--travel:-21px;--tempo:6s;--offset:-1s; }
+.cover-mascarpone { width:16%;height:19%;right:10%;bottom:14%;z-index:4;--turn:12deg;--depth:1.5;--travel:-20px;--tempo:8s;--offset:-4s; }
+@keyframes cover-drift { from { transform:rotate(var(--turn)); } to { transform:translateY(var(--travel)) rotate(calc(var(--turn) + 4deg)); } }
+@media (max-width:760px) {
+  #cover { background:radial-gradient(ellipse at 55% 61%,#407a57,#235740 35%,#102d26 72%,#0e2420); }
+  .cover-copy { top:max(82px,calc(11% + env(safe-area-inset-top))); }
+  .cover-copy h1 { font-size:clamp(58px,min(18.5vw,12dvh),108px); }
+  .cover-orbit { inset:39% 0 8%; }
+  .cover-glow { width:min(73vw,470px);left:51%;top:49%; }
+  .cover-ring { width:91vw;height:48%;top:55%; }
+  .cover-pancakes { width:90%;height:92%;left:2%;top:1%; }
+  .cover-latte { width:28%;height:61%;left:65%;top:-6%; }
+  .cover-berries { width:31%;height:27%;left:2%;bottom:3%; }
+  .cover-raspberry { width:15%;height:17%;left:12%;top:8%; }
+  .cover-mascarpone { width:18%;height:20%;right:7%;bottom:10%; }
+  .cover-layer { filter:drop-shadow(0 9px 13px #0b211aa1); }
+}
+@media (max-width:760px) and (max-height:690px) {
+  .cover-copy { top:max(70px,calc(10% + env(safe-area-inset-top))); }
+  .cover-copy h1 { font-size:clamp(43px,min(15.8vw,11dvh),68px); }
+  .cover-orbit { inset-block-start:44%; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .cover-layer { animation:none;transform:rotate(var(--turn)); }
+}
+.full-menu-nav {
+  position:sticky;
+  top:calc(76px + env(safe-area-inset-top));
+  z-index:4;
+  background:#f6f7ee;
+}
+.full-menu-nav ul { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:thin; }
+.full-menu-category>h3 { scroll-margin-top:calc(150px + env(safe-area-inset-top)); }
+@media (max-width:760px) {
+  .full-menu-nav { top:calc(64px + env(safe-area-inset-top)); }
+  .full-menu-category>h3 { scroll-margin-top:calc(132px + env(safe-area-inset-top)); }
 }
