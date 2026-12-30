@@ -59,8 +59,8 @@ const panels = scenes.map((scene, index) => {
       <h2 tabindex="-1">${scene.product.name}</h2>
       <p>${scene.product.description}</p>
     </div>
-    <img class="scene-hero" src="${image(scene.product.id)}" alt="${scene.product.name}, imagem ilustrativa" decoding="async">
-    ${scene.pieces.map((piece) => `<img class="scene-piece" src="${image(piece)}" alt="" decoding="async">`).join('')}
+    <img class="scene-hero" src="${image(scene.product.id)}" alt="${scene.product.name}, imagem ilustrativa" loading="lazy" decoding="async">
+    ${scene.pieces.map((piece) => `<img class="scene-piece" src="${image(piece)}" alt="" loading="lazy" decoding="async">`).join('')}
   `;
   byId('scenes').append(section);
   const marker = control('', () => setScene(index, true));
@@ -77,14 +77,16 @@ const tabs = products.map(({ name }, index) => {
 const photo = byId('product-photo');
 const productVisual = document.querySelector('.product-visual');
 const dialogItems = byId('cart-items');
-const artwork = [...document.querySelectorAll('.scene img')];
-for (const product of products) {
-  if (scenes.some((scene) => scene.product === product)) continue;
-  const preview = new Image();
-  preview.src = image(product.id);
-  artwork.push(preview);
+function warmScene(panel) {
+  if (!panel) return;
+  for (const artwork of panel.querySelectorAll('img[loading="lazy"]')) artwork.loading = 'eager';
 }
-Promise.allSettled(artwork.map((item) => item.decode?.()));
+const openingPhoto = cover.querySelector('.cover-pancakes');
+openingPhoto.decode().catch(() => {}).then(() => {
+  const warm = () => warmScene(panels[0]);
+  if ('requestIdleCallback' in window) requestIdleCallback(warm, { timeout: 900 });
+  else setTimeout(warm, 120);
+});
 
 let depthFrame = 0;
 experience.addEventListener('pointermove', (event) => {
@@ -128,6 +130,8 @@ function setScene(index, manual = false, focusHeading = false) {
   cancelPanelMotion();
   const outgoing = panels[sceneIndex] || cover;
   const incoming = panels[index] || cover;
+  warmScene(panels[index]);
+  warmScene(panels[index + 1]);
   const direction = index > sceneIndex ? 1 : -1;
   sceneIndex = index;
   outgoing.inert = true;
