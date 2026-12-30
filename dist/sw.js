@@ -1,6 +1,6 @@
-const cacheName = 'take-a-break-v3';
+const cacheName = 'take-a-break-v4';
 const essential = [
-  './', './style.css?v=3', './app.js?v=3', './products.js?v=2', './full-menu.js?v=2', './soundmotion.js?v=1',
+  './', './style.css?v=4', './app.js?v=4', './products.js?v=2', './full-menu.js?v=2', './soundmotion.js?v=1',
   './receipt.js?v=2', './receipt.css?v=2',
   './assets/menu/mascarpone.webp', './assets/brand.webp',
   './assets/pancakes.webp', './assets/tartare.webp', './assets/latte.webp', './assets/burger.webp',
